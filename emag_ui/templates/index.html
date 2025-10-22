@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>eMAG Marketplace Local UI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <header>
+    <h1>eMAG Marketplace Automation</h1>
+    <p class="subtitle">Local helper to send payloads, upload CSVs, and monitor API updates.</p>
+  </header>
+
+  <main class="layout">
+    <div class="primary-column">
+      <section id="env-section" class="card">
+        <h2>Environment</h2>
+        <div id="env-status" class="env-status">Loading...</div>
+      </section>
+
+      <section class="card">
+        <h2>Send JSON Payload</h2>
+        <form id="json-form">
+          <label for="json-input">Paste JSON payload or an object with <code>products</code>:</label>
+          <textarea id="json-input" name="json" placeholder='[{"id":123,"sale_price":59.99,...}]' rows="10"></textarea>
+          <div class="actions">
+            <button type="submit">Send to API</button>
+          </div>
+        </form>
+        <pre id="json-result" class="result"></pre>
+      </section>
+
+      <section class="card">
+        <h2>Upload CSV</h2>
+        <form id="csv-form">
+          <label for="csv-file">Choose CSV exported from the template:</label>
+          <input id="csv-file" type="file" name="file" accept=".csv" required>
+          <label class="checkbox">
+            <input type="checkbox" id="csv-dry-run" name="dry_run">
+            Dry run (validate only, do not call the API)
+          </label>
+          <div class="actions">
+            <button type="submit">Process CSV</button>
+          </div>
+        </form>
+        <pre id="csv-result" class="result"></pre>
+      </section>
+
+      <section class="card">
+        <h2>Summary</h2>
+        <div id="summary-data" class="summary-grid">
+          <div>
+            <span class="summary-label">Total rows</span>
+            <span class="summary-value" data-summary="rows">0</span>
+          </div>
+          <div>
+            <span class="summary-label success">Successful updates</span>
+            <span class="summary-value success" data-summary="ok">0</span>
+          </div>
+          <div>
+            <span class="summary-label error">Errors</span>
+            <span class="summary-value error" data-summary="err">0</span>
+          </div>
+          <div>
+            <span class="summary-label muted">Dry runs</span>
+            <span class="summary-value muted" data-summary="dry_run">0</span>
+          </div>
+        </div>
+        <div id="summary-last" class="last-entry"></div>
+      </section>
+
+      <section class="card">
+        <h2>Recent Log Entries</h2>
+        <div class="log-controls">
+          <label for="log-limit">Show last</label>
+          <select id="log-limit">
+            <option value="25">25</option>
+            <option value="50" selected>50</option>
+            <option value="100">100</option>
+            <option value="200">200</option>
+            <option value="500">500</option>
+          </select>
+          <span>rows</span>
+          <button id="refresh-logs" type="button">Refresh</button>
+        </div>
+        <table id="log-table">
+          <thead>
+          <tr>
+            <th>Row</th>
+            <th>Product ID</th>
+            <th>Status</th>
+            <th>Messages</th>
+            <th>HTTP</th>
+          </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
+      <section class="card" id="supplier-card">
+        <h2>Suppliers</h2>
+        <form id="supplier-form" class="supplier-form">
+          <div class="form-grid">
+            <label>
+              Name
+              <input type="text" id="supplier-name" name="name" placeholder="Supplier name" required>
+            </label>
+            <label>
+              Code (optional)
+              <input type="text" id="supplier-code" name="code" placeholder="supplier_tng">
+            </label>
+            <label>
+              Contact (optional)
+              <input type="text" id="supplier-contact" name="contact" placeholder="Email/phone">
+            </label>
+          </div>
+          <div class="actions">
+            <button type="submit">Add Supplier</button>
+          </div>
+        </form>
+        <ul id="supplier-list" class="supplier-list"></ul>
+      </section>
+
+      <section class="card" id="db-import-card">
+        <h2>Import Products into Database</h2>
+        <form id="db-import-form">
+          <label for="db-import-supplier">Select supplier:</label>
+          <select id="db-import-supplier" name="supplier_id">
+            <option value="">-- choose supplier --</option>
+          </select>
+          <div id="db-import-new" class="form-grid hidden">
+            <label>
+              New supplier name
+              <input type="text" id="db-new-name" name="supplier_name" placeholder="Supplier name">
+            </label>
+            <label>
+              New supplier code
+              <input type="text" id="db-new-code" name="supplier_code" placeholder="supplier_tng">
+            </label>
+            <label>
+              Contact info
+              <input type="text" id="db-new-contact" name="supplier_contact" placeholder="Email/phone">
+            </label>
+          </div>
+          <label for="db-import-file">Product CSV</label>
+          <input type="file" id="db-import-file" name="file" accept=".csv" required>
+          <div class="hint">Use the extended template with all required eMAG fields.</div>
+          <div class="actions">
+            <button type="submit">Import to DB</button>
+          </div>
+        </form>
+        <pre id="db-import-result" class="result"></pre>
+      </section>
+
+      <section class="card" id="stock-import-card">
+        <h2>Import Supplier Stock</h2>
+        <form id="stock-import-form">
+          <label for="stock-import-supplier">Supplier</label>
+          <select id="stock-import-supplier" name="supplier_id" required>
+            <option value="">-- choose supplier --</option>
+          </select>
+          <label for="stock-import-file">Stock CSV</label>
+          <input type="file" id="stock-import-file" name="file" accept=".csv" required>
+          <div class="hint">Provide a CSV containing at least `id` and `stock[...]` columns.</div>
+          <div class="actions">
+            <button type="submit">Import Stock</button>
+          </div>
+        </form>
+        <pre id="stock-import-result" class="result"></pre>
+      </section>
+
+      <section class="card" id="stock-changes-card">
+        <h2>Pending Stock Changes</h2>
+        <div class="stock-controls">
+          <label for="stock-changes-supplier">Supplier filter</label>
+          <select id="stock-changes-supplier">
+            <option value="">All suppliers</option>
+          </select>
+          <button id="stock-changes-refresh" type="button">Refresh</button>
+          <button id="stock-apply-button" type="button">Update Stock on eMAG</button>
+        </div>
+        <div id="stock-changes-summary" class="hint">No pending stock changes.</div>
+        <table id="stock-changes-table">
+          <thead>
+          <tr>
+            <th>Product ID</th>
+            <th>Name</th>
+            <th>Supplier</th>
+            <th>Current (DB)</th>
+            <th>Synced</th>
+          </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+    </div>
+
+    <aside class="card console-card">
+      <h2>Upload Progress</h2>
+      <div id="progress-wrapper" class="progress hidden">
+        <div id="progress-bar" class="progress-bar"></div>
+      </div>
+      <div id="progress-label" class="progress-label">Idle</div>
+      <pre id="job-summary" class="console-log" aria-live="polite"></pre>
+      <div class="actions">
+        <button id="summary-clear" type="button">Clear Summary</button>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    <button id="refresh-summary" type="button">Refresh Summary</button>
+  </footer>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

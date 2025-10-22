@@ -1,0 +1,473 @@
+
+
+
+
+
+
+
+eMAG & FD Marketplace
+API Documentation v4.4.9
+19.09.2025
+
+
+
+
+
+
+
+
+
+
+
+
+eMAG Marketplace API
+eMAG Marketplace API is developed by eMAG for Marketplace partners in order to allow them to use their own CRM’s / ERP’s. This document explains the methods for calling the API.
+The API can be used in order to:	
+send products and offers
+process orders
+Conventions
+We define MARKETPLACE_API_URL constant of being the API URL of the platform (ex: https://marketplace-api.emag.ro/api-3)
+We define MARKETPLACE_URL constant of being the URL of the platform (ex: https://marketplace.emag.ro)
+We define DEFAULT_CURRENCY constant of being the default currency of the platform (ex: RON).
+All API parameters are key-sensitive.
+
+
+To access the API, simply make a Basic Authorization request with your username, password and a base64 computed hash. Please note that user should be granted API rights in order to access the API.
+
+
+Request, resources and actions
+A Marketplace API call is represented by sending a request to API URL of platform. Every request consists of a POST to an URL like:
+MARKETPLACE_API_URL/resource/action 
+Ex: https://marketplace-api.emag.ro/api-3/product_offer/save
+
+Below a code example using the resource "category" and the action "read"
+The API needs authorization and has an IP level filtering. Before testing, sellers should provide a list of whitelisted IP’s. eMAG Marketplace will only allow API calls only from those IP’s.
+The POST data consist of 1 mandatory key:
+
+Pagination and filters
+In order to limit the number of items returned, read actions accept pagination by passing to POST data following parameters:
+Also, filters can be included in POST to refine result set. Filters vary depending on the resource called and are exampled on every resource section.
+
+Response
+When an API call is made, the server MUST reply with a response. The response will ALWAYS be JSON formatted and the header 'Content-type: application/json' will always be passed.
+
+
+IMPORTANT: Every API request must have a response and the response must contain the key “isError” and its value must be “false”. For each call that does not have the key and “false” value, we recommend setting up alerts, as the call most likely was not interpreted. We also recommend logging all calls and the corresponding API response for a 30 days period.
+Every request must have at most 4000 elements. If the call surpasses this limit the call will have a response with key “isError:true” and “message: Maximum input vars of 4000 exceeded”.
+In the event of an documentation error when saving a product, the API will return and “isError:true” message, but the new offer will be saved and processed.
+
+Rate limiting
+All resources described at the table from paragraph 1.2 have the following limits: 
+Maximum 12 requests per second or 720 requests per minute for all orders routes
+All the other resources different from orders are limited to max. 3 requests per second or 180 requests per minute 
+Please note the limit for all other resources is cumulative, meaning that, for example, a stock update, an AWB creation and a price update will be counted together and compared to the rate limit threshold
+
+For optimal performance we recommend not scheduling requests at fixed hours. For example use 12:04:42 as a starting point instead of 12:00:00. The following responses are possible:
+
+
+Invalid requests will also be limited to the same maximum number of requests pe minute, as detailed above.
+
+For API resources that accept bulk save, the limit is 50 entities per request. For optimal performance we recommend using between 10 and 50 entities per request.
+Callback URLs
+The following callback URLs can be activated from the Marketplace interface: 
+
+Publishing products and offers
+We define a draft product as a minimum set of details required to publish a product. The elements are: 
+Name
+Brand
+Part number
+Category (optional)
+EAN (optional)
+Source language (optional)
+
+We define a product as a list of elements displayed for a product page. The elements are:
+Name
+Brand
+Part number
+Description
+Images
+Product characteristics (and product families)
+Category
+Barcodes (optional) 
+Other attachments (optional)
+EAN (required depending on Category) 
+Source language (optional)
+Safety information (optional)
+
+We define an offer as a list of elements required for an offer to be available for a product. These elements are:
+Price
+Status
+VAT rate 
+Warranty
+Numerical stock
+Handling_time
+Manufacturer (optional)
+EU representative (optional)
+
+eMAG Marketplace API allows a seller to:
+Send new products and offers
+Send new offers for existing eMAG products (sold by eMAG or any other seller) 
+Update existing own offers and/or products
+
+
+Reading categories, characteristics and family_types
+Every eMAG product has to be included in a certain category. Sellers cannot create new categories or change existing ones. Also, a seller can only post products and offers in its allowed categories list.
+Reading categories without parameters will generate a response containing the first 100 categories. The read can be paginated thus obtaining a full list of categories. Only active categories will be returned.
+When passing a category id, the API will return the category name and the list of available characteristics and their corresponding IDs, as well as the available product family_types and their corresponding IDs. Reading categories one by one is important as it is the only way to identify the restrictive characteristics and corresponding allowed values.
+You can read the categories and their characteristics through the API.
+Additional pagination filters for characteristic values:  
+valuesCurrentPage
+ValuesPerPage
+
+Eg:    { "id": 15,
+        "valuesCurrentPage":1,
+        "valuesPerPage":10
+    }
+
+The resource is category and the available actions are read and count.
+
+By default responses will contain category names in the platform language but you can also send the language as a parameter, in case you want to receive category names in a specifc language. Available languages are: EN, RO, HU, BG, PL, GR and DE
+
+E.g. https://marketplace-api.emag.ro/api-3/category/read?language=en
+
+Reading VAT rates
+When sending an offer, you have to send the VAT rate id by sending us a valid VAT id.
+The resource is vat and the action is read. The API will return the list of available VAT rates and their corresponding id’s.
+
+Reading Handling Time values
+When sending an offer, you have to send the Handling Time by sending us a valid value.
+The resource is handling_time and the action is read. The API will return the list of available handling_time values.
+
+Sending a new product
+Draft product
+Sending a draft product requires you to send a smaller set of data for publishing a new product. The information is saved in eMAG platform and the necessary details for publishing a product can be added at any time. 
+
+Please note: 
+Draft products won’t be sent to eMAG Catalogue team for validation unless you send the other details necessary for publishing a new product (described below). 
+
+If an EAN published on a draft product is found in the eMAG catalogue you can skip the product publishing process and attach the offer directly to existing product.
+
+Details for sending a new draft can be found here.
+Product 
+Sending a product for the first time requires you to send the entire product documentation and all the offer data. Please note that creating new products implies human validation, so a new product will not be displayed in eMAG platform immediately.
+The products that are not compliant with eMAG Documentation Standard will not pass the human validation; in this case you will be notified by our support team. The eMAG Documentation Standard that is available upon request for each category, and it contains the best practices for documenting a product.
+Important: Content updates will be allowed only on products on which you are eligible (ownership = 1). For products on which you are not eligible (ownership = 2), any content updates will be rejected.
+
+In order to send a new product, the resource is product_offer and the available action is save.
+
+IMPORTANT:
+During campaings with stock in site we will not allow the following:
+regular offer updates;
+updates sent during campaign time that have a start_date in the future;
+previously scheduled updates with start_date during campaign time.
+You can save an offer update with currency_type different from the local Marketplace currency and start_date before the end of the current month. Any update attempt with a start_date greater than the last day of the current month will be rejected.
+Be aware that prices published directly in the local Marketplace currencies will be overwritten by prices published in other currencies when these are recalculated and published automatically on FX change at the beginning of every month. The automated recalculation can be disabled on request.
+Min / Max sale price keys are used for price check purposes and are mandatory for all calls used to create product/offers for the first time. As a best practice we recommend sending these keys only when you want to change their values.
+Sale price will be validated against min_sale_price and max_sale_price. Any offer that is not within the specified range will be rejected.
+In order to change a previously sent product image or attachment the url should be different from the one already sent. We reload the images only if the URL differs.
+We recommend sending the product data only upon product create/update, as there is no need to resend product unless it changed. Also we recommend sending the offer data upon changing (no matter the frequency) and at least weekly (even if the offer is the same) rather using periodical sending (crons, agents).  You should program marketing campaigns using “start_date” campaign. Also please offer the possibility for an offer to be attached to an existing eMAG product (using part_number_key).
+The product part number should be assigned to a single product.
+If a product part number is re-used (set on a second product) an error will be generated and the product will NOT be saved.
+Multiple EAN codes can be set on an offer, but one EAN product code can NOT be used on two or more products.
+If one EAN code is added on a second new product, an error will be generated and the product will NOT be saved.
+If one EAN code used on a new product is already linked to a product in the eMAG catalogue, the offer will be automatically associated to that existing product.
+In the event of an documentation error when saving a product, the API will return and “isError:true” message, but the new offer will be saved and processed.
+When adding a product to a family
+The category id of a product and the category id of its family type (family_type_id) must be the same.
+All characteristics that define a family must be present and must have a valid value
+All characteristics that define a family must have a single value
+If a family is not valid, you will receive a warning response, but the product will be saved/updated
+When moving a product from one family to another you only have to send the product with its new family type, id and name and make sure you follow the same rules as above
+
+Example for a new product
+
+
+
+Updating existing offer
+Updating an existing offer using product_offer/save 
+When updating an existing offer for a product, you should send only the offer, without the documentation. Mandatory when updating a product offer are the following keys:
+id
+status
+sale_price
+vat_id
+handling_time
+stock
+Please note that although the API permits sending the entire documentation on each offer update (price change, out-of-stock change, etc.) we do not recommend or encourage such a practice.
+If you need to deactivate a valid offer on the website, you should send the offer with the “status = 0”.
+Updating an existing offer using new light offer API offer/save
+This endpoint allows you to update existing offers on the eMAG platform by changing only offer-specific data and cannot be used to create new offers or modify product information.
+API Details:
+Mandatory key: id 
+Optional keys:
+sale_price
+recommended_price
+min_sale_price
+max_sale_price
+currency_type
+stock
+handling_time
+vat_id
+status
+Note that only the fields you want to update need to be included in the request.
+Saving volume measurements on products
+In order to save volume measurements on existing products, the resource is measurements and the available action is save. The measurement units for volume are millimeters and grams. 
+
+
+Reading and counting products and offers
+In order to check the existing products (offers) and their status, the resource is product_offer and the available action are read and count.
+Important: When reading products, only your own content input on the product will be returned.
+
+
+The following filters are available when counting and reading products and offers:
+
+Reading products will always return the values sent by sellers.
+
+In order to be available for selling, an offer has to meet the following conditions:
+Stock > 0
+Seller status should be active
+All 3 keys (“status”,”offer_validation_status”, “validation_status”) should have values that allows availability, see details below:
+
+Product validation responses
+After reading a product, all the elements previously sent are returned, along with the key doc_errors. The key is not null for products that were rejected due to improper documentation. Below the list of possible errors, when they occur and the possible actions you need to take.
+
+
+Matching products by EAN
+To simplify and speed up the offer association process, we’ve launched a new API endpoint. With this enhancement, you can now search directly by EAN codes to quickly check if your products already exist on eMAG. This means faster, more accurate, and easier offer associations.
+
+
+* Not included in Fashion Days responses
+
+Usage details:
+EAN limit: up to 100 codes per request. If more are submitted, only the first 100 will be processed, and a notification message will be returned.
+Rate details:
+5 requests/second
+200 requests/minute
+5.000 requests/day
+ Examples of requests and responses
+
+Attaching offers on existing products
+The attaching action can be done via product_offer/save route.
+You can choose between using PNK (part_number_key) or EAN for attaching offers on existing eMAG products. 
+If the product already exists in eMAG catalog, just add the key “part_number_key” with product’s part_number_key or the “ean” key with a single EAN.
+IMPORTANT:
+Only one offer can be attached to an existing product (identified by a “part_number_key”) in eMAG catalogue.
+In case you try to attach a second offer to a “part_number_key” that already has one of your offers attached, an error will be generated and the offer will NOT be saved.
+If you already have an offer attached to a “part_number_key” please update it instead of trying to attach a new one.
+
+
+
+
+Reading commission for an offer
+In order to read the estimated commission for an offer, a new REST API is available. Please consult the API Swagger.
+
+Updating stock
+In order to update only the stock of an offer a REST resource is available
+
+The resourceId parameter represents the Seller internal product id. This is the primary key for identifying a product offer.
+
+
+Proposing offers in campaigns
+
+To propose a valid offer in a campaign the resource is campaign_proposals and the available action is save.
+
+
+
+Smart Deals Badge 
+The new /api-3/smart-deals-price-check endpoint helps to retrieve the price required to qualify for the Smart Deals badge.
+By providing the productId in the request, the system returns the target price needed for eligibility. 
+
+Processing orders
+An order consists of customer details, products and discounts from vouchers. It also has information about payment method, shipping tax. Also, each order always has a status attached. The available statuses are:
+0 – canceled
+1 – new
+2 – in progress
+3 – prepared
+4 – finalized
+5 – returned
+The resource is order and the available actions are read, save, count and acknowledge.
+
+
+
+
+Order fields
+An order has the following properties:
+
+Product field in order details
+
+IMPORTANT
+Please note that multiple vouchers, possibly having different VAT rates, can be applied on a product. You should always read all voucher parameters.
+
+Customer fields in order details
+The customer field has the following properties:
+
+Order invoices and warranties
+When pushing orders into finalized status, you should also send the invoice PDF file location for the specific order. 
+The resource is order/attachments and the available action is save.
+The following keys should be sent in attachments array in order to display an invoice in the customer’s order details: name, url, type.
+If your order contains product(s) that have a warranty, you can upload it as well, so that the customer can have access to it in his account. All you have to do on the request is to use type = 3 + order_product_id (the value from api-3/order/read -> products -> id), in order to indicate the exact product for that warranty.
+An attachment has the following properties:
+
+Order notification, acknowledgment and order filters
+When a new order is placed in eMAG Marketplace for the first time, it’s status is 1 (new) and a GET request with the order id is automatically made to an URL you provide (call-back URL). Ex: http://valid_url/path?order_id=123 
+In the next step, you should read the order passing the id previously mentioned and after successfully saving the order in your database you should notify us by calling back the API using the route MARKETPLACE _URL/api-3/order/acknowledge/[orderId]. This stops the order notification system for the mentioned order. 
+IMPORTANT: 
+Order acknowledge is the only method of marking the order status as “in progress”. It is available only for 3P orders.
+Clients may ask for an order to be canceled, this will be done by eMAG only if the order was not acknowledged by the seller, thus some of the orders may be read directly with status 0 (canceled).
+
+Order status matrix
+The following matrix defines the order flow in eMAG Marketplace:
+   *RT = return time allowed to customers
+
+IMPORTANT: 
+We recommend setting up a periodical /order/read (cron, agent) that should identify orders that were not acknowledged. By default on /order/read we expose the last 100 orders, but you can request up to 1000 or use pagination. Do not forget to test the order status matrix against your internal order workflow. As a best practice you should either acknowledge the order prior the read or re-read the order after acknowledging it; an order can be modified by eMAG employees upon the client’s request as long as it is not acknowledged;
+You can only edit the order (add/remove products modify quantity or price) when in status 2 (in progress) or 3 (prepared);
+Once an order is finalized, you can change its status back to status 3 (prepared) or 0 (canceled) only in the first 48 hours since finalization;
+Order status “finalized” will be set automatically when issuing the first AWB for that order. See chapter Saving AWBs;
+The order status “returned” is set automatically when all the products from the initial invoice are marked as returned. The change is permitted only within the maximum return timeframe allowed to the customer.
+
+Order filters
+You can read all your orders though the API, using filters. The following are available when counting orders:
+
+
+The following filters are available when reading orders:
+Updating orders
+You cannot create new orders through the API, you can only read and update them. When updating an order, the seller should send ALL the fields initially read.
+IMPORTANT: 
+Updating products by reducing their quantities for orders with Online Card payment method is no longer possible.
+Updating product prices is no longer available
+A canceled order can no longer be reactivated if more than 48 hours have passed since cancelation
+
+Removing products from an order
+To remove a product from the order send the status=0 for the product or do not send it at all. Products can be removed from an order only while in status 2 or 3 (in progress or prepared) for orders with payment methods different than Online card. For returned products (the order is in status 4, finalized), please use the storno route.
+IMPORTANT: Removing products for orders with Online Card payment method is no longer possible.
+
+Adding products to an existng order
+To add a new product to an existing order, add it to the order by sending the product id (mandatory), name, status and sale price.
+IMPORTANT: virtual products such as internal discounts can be inserted in an order, even if they were not previously sent to eMAG. Adding these products to an order will not make them available for purchase in the eMAG Marketplace platform.
+
+Returned products and storno route
+A finalized order cannot be modified, it can be fully reversed by changing the order status from finalized (4) to returned (5) or have only some of the products reversed using a call with is_storno key true. 
+The following conditions must be met in order for a partial storno to occur:
+Order must be in status 4
+At least one product quantity was reduced 
+The following scenarios can be used as a guideline for returning products (partial storno) from a finalized order:
+
+Shipping orders
+For electronic deliveries and downloadable goods, please skip this section. Shipping an eMAG Marketplace order requires the seller to issue an AWB using eMAG Marketplace API.
+The resource is AWB and the available actions are read and save.
+
+
+Saving AWB
+To save an AWB just call the API with the following parameters:
+An AWB S/R (sender/receiver) has the following properties:
+
+Examples of requests 
+
+IMPORTANT:
+For orders with “pickup” as a delivery method if you do not change the locker id that is already included in the “shipping_street” field the AWB will be issued as a locker delivery using the proper courier account regardless of the actual courier account you specified when issuing the AWB.
+
+Reading AWB
+The following filters are available when reading AWBs:
+An AWB has the following properties:
+
+Reading AWB PDF files
+To download an AWB PDF file call the MARKETPLACE_API_URL/awb URL as in the example below
+
+Optional: You can set the paper format on PDF download link by using the parameter "awb_format=A4" in the link. The possible values are A4, A5, A6.
+To download an AWB just call the API with the following parameters:
+You can read only AWBs issued via API, only for them you receive the “emag_id” key, which is mandatory.
+
+Reading AWB ZPL type
+To read an AWB in ZPL type call the MARKETPLACE_API_URL/awb URL as in the example below
+
+Using this request will return a base64 encoded content of the ZPL format as in the example below
+
+Counting Localities
+In order to issue an AWB you need to submit the correct locality id. You can also use the id from the order.
+The resource is locality and the available actions are read and count.
+The following filters are available when counting localities:
+
+Reading Localities
+The following filters are available when reading localities:
+
+When not using the country filter the API will respond only with localities from the platform country.
+
+A locality has the following properties:
+
+Reading courier accounts
+In order to issue an AWB you need to submit the correct courier account id.
+
+Reading addresses
+In order to issue an AWB you need to provide the pickup/return address. Your addresses are defined by the following fields:
+
+
+Processing return requests
+A return request consists of customer details, products and reason for returning products. Each return request always has a status attached. The available statuses are:
+1 - incomplete
+2 - new
+3 - acknowledged
+4 - refused
+5 - canceled
+6 - received
+7 - finalized
+The resource is RMA and the available actions are read, save.
+
+Return requests fields
+The message structure for both read and save actions is detailed below:
+ 
+
+
+Return requests filters
+When reading return requests the following filters are available:
+
+
+Status change permissions
+The following matrix defines the return request processing flow in eMAG Marketplace:
+
+
+      *Some of the statuses were left out by design; these should not be used in any seller implementation
+
+Return request deliveries
+There are two types of possible deliveries for the return requests:
+pick-up requests - courier picks up the returned product(s) from the customer and delivers them to the seller
+regular deliveries - courier delivers the returned/replaced product back to the customer
+ The delivery requests will be generated using the AWB save resource.
+
+Examples requests and responses
+
+Invoice API
+
+The following documentation covers the available APIs used to:
+Read invoice categories
+Read invoice data
+Read customer invoice data
+Reading invoice categories
+Every MKTP invoice is included in a category. In order to read all invoice data of a specific MKTP invoice type, first call the following API without any parameter api-3/invoice/categories. 
+
+
+As a result, we will return a collection of categories and the invoice name as follows:
+
+
+
+Reading invoice data 
+URL: api-3/invoice/read
+
+The resource is invoice and for the moment the only available action is read.
+Reading invoice data without parameters, will generate a response containing the last 100 invoices.
+
+You can read the invoice details using the following available filters:
+
+
+
+Reponse:
+
+Reading customer invoice data 
+URL: api-3/customer-invoice/read
+
+The resource is customer-invoice and for the moment the only available action is read.
+Reading customer invoice data without parameters, will generate a response containing the last 100 invoices.
+You can read the customer invoice details using the following available filters:
+
+
+
+Response:

@@ -1,0 +1,31 @@
+[
+  {
+    "id": "108710",
+    "id_key": "108710",
+    "category_id": 3105,
+    "name": "AP Lansetă  Feeder Max 3m/75gr + Mulineta MAX 40 GRATUIT",
+    "brand": "Zfish",
+    "part_number": "ZF-AP-FR-F-FEEDER-MAX",
+    "description": "<br><p><span style=\"font-size:small\"><strong>Ofertă specială, cumpără o lansetă AP Feeder Max 3m - 75gr și primești AP Reel Max 40 (cu roată liberă) și fir de pescuit GRATUIT!!</strong></span></p><p><span style=\"font-family:verdana,geneva,sans-serif\"><span style=\"font-size:small\">O lansetă ideală pentru începători, realizată din laminat de înaltă calitate, care va surprinde chiar și un pescar experimentat. Mâner din neopren și scaun metalic pentru mulinetă.</span></span></p><p><span style=\"font-size:small\">Lungime: 10 ft (3,0 m)</span><br /><span style=\"font-size:small\">Număr de piese: 2 (2 părți + 2 vârfuri)</span><br /><span style=\"font-size:small\">Lungime transport: 1,7 m</span><br /><span style=\"font-size:small\">Material: laminat</span><br /><span style=\"font-size:small\">Culoare neagra</span><br /><span style=\"font-size:small\">Greutate: 250 g</span><br /><span style=\"font-size:small\">Sarcina de aruncare: până la 75 g</span></p><p><strong><span style=\"font-size:small\">AP Reel MAX 40 cu linie inclusă în prețul de 809 CZK GRATUIT!</span></strong></p><p><span style=\"font-size:small\">Componente de înaltă calitate într-un corp din grafit. Acest lucru face ca mulineta MAX 40 de la AP să fie extrem de ușoară și durabilă. Calitatea și garanția la acest nivel de preț este imbatabilă!</span> <span style=\"font-size:small\">Faptul că mulineta este echipată cu o bobină largă previne formarea memoriei pe fir și răsucirea neplăcută a firului. Vindem mulineta MAX 40 inclusiv linia AP Spider de înaltă calitate 0,23 mm/150 m, care este înfășurată pe o bobină.</span><br /><br /><span style=\"font-size:small\">Specificații:</span><br /><br /><span style=\"font-size:small\">Dimensiune: 4000</span><br /><span style=\"font-size:small\">Raport: 5,2:1</span><br /><span style=\"font-size:small\">Numar de rulmenti: 2</span><br /><span style=\"font-size:small\">Capacitate bobine: 0,20 mm - 220 m, 0,25 mm - 165 m, 0,30 mm - 110 m</span></p><br>[Creat de un traducător automat]",
+    "ean": [
+      "5060382746755"
+    ],
+    "images": [
+      {
+        "display_type": 1,
+        "url": "https://cdn.zfish.eu/images/0/efc68ac7b7acd7bc/100/ap-lanseta-feeder-max-3m-75gr-mulineta-max-40-gratuit.jpg?hash=-2"
+      }
+    ],
+    "vat_id": 9,
+    "status": 1,
+    "sale_price": 313.42,
+    "min_sale_price": 310.2858,
+    "max_sale_price": 388.6408,
+    "stock": [
+      {
+        "warehouse_id": 1,
+        "value": 50
+      }
+    ]
+  }
+]
